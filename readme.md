@@ -1,1 +1,1 @@
-redis like store
+when the server starts it uses snapshot and aof to get to the latest stage, then it sets up listening socket, after than it sets up two epoll instances one for receiving and one for sending. then it creates four threads first thread to accept new connection, second thread to receive and parse input from those connections by using input epoll instance, third thread to do task on those input and generate response, fourth thread to send those responses to appropriate connections.
