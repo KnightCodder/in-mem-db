@@ -7,15 +7,12 @@
 #include <fstream>
 using namespace std;
 
-#define ll long long int
-#define ull unsigned ll
-
 using Value_t = variant<
     string,
     deque<string>,
     unordered_set<string>,
     unordered_map<string,string>,
-    multimap<ull,string>
+    multimap<double,string>
 >;
 
 struct Storage
