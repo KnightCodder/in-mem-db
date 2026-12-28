@@ -12,9 +12,11 @@
 #include <pthread.h>
 #include <sys/eventfd.h>
 #include <signal.h>
+#include "connection.h"
 using namespace std;
 
 #define config_path "init.config"
+#define backlog 5
 
 extern void init_signal_handler();
 extern void useAOF(ifstream&file);
@@ -25,6 +27,7 @@ extern void* handle_work(void* arg);
 extern void* handle_output(void* arg);
 
 Storage storage;
+ConnectionTable connections;
 
 int fd_listening_socket;
 int epfd_in;
@@ -167,13 +170,6 @@ int main()
         return 1;
     }
 
-    int backlog=5;
-    if (config.find("backlog")!=config.end())
-    {
-        backlog=stoi(config["backlog"]);
-    }
-    else cout << "using default backlog: " << backlog << endl;
-
     if (listen(fd_listening_socket,backlog)==-1)
     {
         perror("listen");
@@ -285,20 +281,29 @@ int main()
         close(epfd_out);
         close(shutdown_in_fd);
         close(shutdown_out_fd);
-
+        
         return 1;
     }
     cout << "in memory database is running" << endl;
 
-
-
-
-
-// joining threads to shutdown
+    
+    
+    
+    
+    // joining threads to shutdown
     pthread_join(listening_thread,NULL);
     pthread_join(input_thread,NULL);
     pthread_join(working_thread,NULL);
     pthread_join(output_thread,NULL);
+    close(fd_listening_socket);
+    close(epfd_in);
+    close(epfd_out);
+    close(shutdown_in_fd);
+    close(shutdown_out_fd);
+    for(auto &const [fd,connectiondata] : connections.table)
+    {
+        close(fd);
+    }
     
     cout << "in memory database shutdown" << endl;
 

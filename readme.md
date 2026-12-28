@@ -14,3 +14,17 @@ value:
     for other types first 8 bytes for length, then next for how strings work.
 
 data is stored, starting key then value then key then value.
+
+# Request Parsing
+## State Transition Table
+    0:*
+    1:array length
+    2:\n
+    3:$
+    4:string length
+    5:\n
+    6:string
+    7:\r
+    8:\n
+
+    8 to 0 or 3  , depending on whether if have read entire request or just a string
